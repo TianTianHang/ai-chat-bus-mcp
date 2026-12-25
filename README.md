@@ -14,23 +14,34 @@ cd ai-chat-bus-mcp
 npm install
 npm run typecheck
 
-# 推送到新的 GitHub 私有仓库（需要已登录 gh CLI）
-gh repo create ai-chat-bus-mcp --private --source=. --remote=origin --push
+# 推送到新的 GitHub 公开仓库（需要已登录 gh CLI）
+gh repo create ai-chat-bus-mcp --public --source=. --remote=origin --push
 ```
 
 ## 2. 部署到 Cloudflare Workers
+源码中的 `wrangler.jsonc` 是通用模板。本机部署使用 Git 忽略的 `wrangler.local.jsonc`，你的 KV ID 和域名只写入该文件，不需要修改 TypeScript 源码。
+
 ```bash
-# 1. 创建 OAuth KV 命名空间，将返回的 id 填入 wrangler.jsonc 的 OAUTH_KV.id
-npx wrangler kv namespace create OAUTH_KV
+# 1. 登录并复制本机配置（已有本机配置时不要覆盖）
+npx wrangler login
+cp -n wrangler.jsonc wrangler.local.jsonc
 
-# 2. 设置你的管理员口令（用于 OAuth 授权页和 Web 控制台）
-npx wrangler secret put ADMIN_PASSPHRASE
+# 2. 创建 OAuth KV，将返回的 id 填入 wrangler.local.jsonc 的 OAUTH_KV.id
+# 已有部署时复用原来的 KV ID，保留现有授权数据
+npx wrangler kv namespace create OAUTH_KV --config wrangler.local.jsonc
 
-# 3. 部署上线
+# 3. 设置管理员口令（已有口令时可跳过）
+npx wrangler secret put ADMIN_PASSPHRASE --config wrangler.local.jsonc
+
+# 4. 部署上线
 npm run deploy
 ```
 
-部署前请将 `src/index.ts` 中 `resourceMetadata.resource` 的占位域名替换为实际的 Worker `/mcp` HTTPS 地址；该值用于 OAuth 资源标识校验。
+OAuth 资源地址默认取当前请求源站的 `/mcp`，首次部署和 `npm run dev` 都无需预先知道域名。正式接入客户端后，在 `wrangler.local.jsonc` 的 `vars` 中设置 `MCP_RESOURCE_URL` 为你的完整 HTTPS `/mcp` 地址并再次部署，固定授权令牌的资源标识。使用自定义域名时也在这里设置，已有客户端应始终使用同一个端点。
+
+`npm run deploy` 始终读取本机配置；缺少该文件时会报错，避免误用模板中的 KV 占位值。其他部署环境可使用自己的配置：`npx wrangler deploy --config <配置文件>`。
+
+运行 `npm run typecheck && npm test` 检查类型和本地 Worker 的健康检查、OAuth 元数据、PKCE 授权及 MCP 工具发现。
 
 部署成功后，你会得到公网 HTTPS 地址（例如 `https://ai-chat-bus-mcp.<your-subdomain>.workers.dev`）：
 - **MCP 端点**：`https://ai-chat-bus-mcp.<your-subdomain>.workers.dev/mcp`

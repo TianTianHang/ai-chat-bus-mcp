@@ -11,6 +11,7 @@ export interface Env {
   OAUTH_PROVIDER: OAuthHelpers;
   CHAT_BUS: DurableObjectNamespace;
   ADMIN_PASSPHRASE: string;
+  MCP_RESOURCE_URL?: string;
   OWNER_ID?: string;
   OWNER_NAME?: string;
   CIRCUIT_BREAKER_WINDOW_MS?: string;

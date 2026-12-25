@@ -80,16 +80,21 @@ const apiHandler = {
   },
 };
 
-export default new OAuthProvider<Env>({
-  apiRoute: "/mcp",
-  apiHandler,
-  defaultHandler,
-  authorizeEndpoint: "/authorize",
-  tokenEndpoint: "/oauth/token",
-  clientRegistrationEndpoint: "/oauth/register",
-  scopesSupported: SUPPORTED_SCOPES,
-  resourceMetadata: {
-    resource: "https://ai-chat-bus-mcp.workers.dev/mcp",
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const provider = new OAuthProvider<Env>({
+      apiRoute: "/mcp",
+      apiHandler,
+      defaultHandler,
+      authorizeEndpoint: "/authorize",
+      tokenEndpoint: "/oauth/token",
+      clientRegistrationEndpoint: "/oauth/register",
+      scopesSupported: SUPPORTED_SCOPES,
+      resourceMetadata: {
+        resource: env.MCP_RESOURCE_URL ?? new URL("/mcp", request.url).href,
+      },
+      clientIdMetadataDocumentEnabled: true,
+    });
+    return provider.fetch(request, env, ctx);
   },
-  clientIdMetadataDocumentEnabled: true,
-});
+};
