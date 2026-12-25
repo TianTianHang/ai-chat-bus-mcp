@@ -16,7 +16,7 @@
   "kv_namespaces": [
     {
       "binding": "OAUTH_KV",
-      "id": "5c4fac56c78645acaf369904a87af96e"
+      "id": "REPLACE_WITH_YOUR_OAUTH_KV_ID"
     }
   ],
   "durable_objects": {

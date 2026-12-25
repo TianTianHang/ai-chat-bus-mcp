@@ -89,7 +89,7 @@ export default new OAuthProvider<Env>({
   clientRegistrationEndpoint: "/oauth/register",
   scopesSupported: SUPPORTED_SCOPES,
   resourceMetadata: {
-    resource: "https://ai-chat-bus-mcp.a2450804878.workers.dev/mcp",
+    resource: "https://ai-chat-bus-mcp.workers.dev/mcp",
   },
   clientIdMetadataDocumentEnabled: true,
 });
