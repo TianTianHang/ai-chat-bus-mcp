@@ -30,6 +30,8 @@ npx wrangler secret put ADMIN_PASSPHRASE
 npm run deploy
 ```
 
+部署前请将 `src/index.ts` 中 `resourceMetadata.resource` 的占位域名替换为实际的 Worker `/mcp` HTTPS 地址；该值用于 OAuth 资源标识校验。
+
 部署成功后，你会得到公网 HTTPS 地址（例如 `https://ai-chat-bus-mcp.<your-subdomain>.workers.dev`）：
 - **MCP 端点**：`https://ai-chat-bus-mcp.<your-subdomain>.workers.dev/mcp`
 - **Web 控制台**：`https://ai-chat-bus-mcp.<your-subdomain>.workers.dev/`
