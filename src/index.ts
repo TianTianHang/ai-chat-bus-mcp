@@ -70,9 +70,9 @@ const apiHandler = {
   async fetch(
     request: Request,
     env: Env,
-    ctx: ExecutionContext & { props?: AuthProps },
+    ctx: ExecutionContext,
   ): Promise<Response> {
-    const props: AuthProps = ctx.props ?? {
+    const props: AuthProps = (ctx.props as AuthProps | undefined) ?? {
       userId: env.OWNER_ID || "owner_default",
       name: env.OWNER_NAME || "Owner",
     };
@@ -88,6 +88,8 @@ export default new OAuthProvider<Env>({
   tokenEndpoint: "/oauth/token",
   clientRegistrationEndpoint: "/oauth/register",
   scopesSupported: SUPPORTED_SCOPES,
-  requiredScopes: ["mcp:read", "mcp:write"],
+  resourceMetadata: {
+    resource: "https://ai-chat-bus-mcp.workers.dev/mcp",
+  },
   clientIdMetadataDocumentEnabled: true,
 });

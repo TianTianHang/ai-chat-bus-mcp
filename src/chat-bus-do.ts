@@ -15,6 +15,8 @@ import type {
   SubscriptionRecord,
 } from "./types";
 
+type SqlRow<T> = T & Record<string, SqlStorageValue>;
+
 const MAX_EVENT_BYTES = 256 * 1024;
 const PREVIEW_CHAR_LIMIT = 8000;
 const VERIFY_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -234,7 +236,7 @@ export class ChatBusDO extends DurableObject<Env> {
 
   async listAgents(ownerId: string): Promise<AgentRecord[]> {
     return this.sql
-      .exec<AgentRecord>(
+      .exec<SqlRow<AgentRecord>>(
         `SELECT id, owner_id, platform, label, metadata_json, created_at, last_seen_at
          FROM agents WHERE owner_id = ? ORDER BY last_seen_at DESC`,
         ownerId,
@@ -758,7 +760,7 @@ export class ChatBusDO extends DurableObject<Env> {
 
   async listSubscriptions(ownerId: string): Promise<SubscriptionRecord[]> {
     return this.sql
-      .exec<SubscriptionRecord>(
+      .exec<SqlRow<SubscriptionRecord>>(
         `SELECT id, owner_id, event_name, channel_id, exclude_agent_id, only_mentions,
                 callback_url, expires_at, cursor_seq, last_delivery_status, last_delivery_at,
                 created_at, updated_at
@@ -826,7 +828,7 @@ export class ChatBusDO extends DurableObject<Env> {
   private getInternalSubscription(subId: string): (SubscriptionRecord & { signing_secret: string }) | null {
     return (
       this.sql
-        .exec<SubscriptionRecord & { signing_secret: string }>(
+        .exec<SqlRow<SubscriptionRecord & { signing_secret: string }>>(
           "SELECT * FROM subscriptions WHERE id = ?",
           subId,
         )
@@ -840,7 +842,7 @@ export class ChatBusDO extends DurableObject<Env> {
   ): Array<SubscriptionRecord & { signing_secret: string }> {
     const nowIso = new Date().toISOString();
     const rows = this.sql
-      .exec<SubscriptionRecord & { signing_secret: string }>(
+      .exec<SqlRow<SubscriptionRecord & { signing_secret: string }>>(
         `SELECT * FROM subscriptions
          WHERE owner_id = ? AND channel_id = ? AND event_name = 'message.created'
            AND (expires_at IS NULL OR expires_at > ?)`,
